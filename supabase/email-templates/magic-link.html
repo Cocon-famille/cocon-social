@@ -1,6 +1,8 @@
 <!--
   Supabase → Authentication → Emails → Templates → Magic Link
-  Variable disponible : {{ .ConfirmationURL }}
+  Le lien passe par /auth/confirm sur notre domaine : les scanners anti-spam
+  (Yahoo, Outlook Safe Links...) qui préchargent {{ .ConfirmationURL }} ne
+  "consomment" plus le lien à usage unique — seul un vrai clic humain le fait.
 -->
 <div style="background:#F1E7D9;padding:32px 16px;font-family:'Nunito Sans',system-ui,sans-serif;color:#2F2622">
   <div style="max-width:480px;margin:0 auto;background:#FFFBF5;border-radius:26px;padding:40px 32px">
@@ -20,7 +22,7 @@
       Voici ton lien pour entrer dans le cocon. Il ne sert qu'une fois et expire vite, par sécurité.
     </p>
 
-    <a href="{{ .ConfirmationURL }}"
+    <a href="{{ .SiteURL }}/auth/confirm?confirmation_url={{ .ConfirmationURL }}"
        style="display:inline-block;background:#C4653F;color:#FFFBF5;text-decoration:none;font-weight:700;font-size:17px;padding:14px 28px;border-radius:14px">
       Entrer dans Cocon
     </a>
