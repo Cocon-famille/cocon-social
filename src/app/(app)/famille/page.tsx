@@ -5,7 +5,7 @@ import { getSessionContext } from "@/lib/supabase/session";
 import type { Member } from "@/lib/types";
 
 export default async function FamillePage() {
-  const { supabase, householdId, profile } = await getSessionContext();
+  const { supabase, householdId } = await getSessionContext();
 
   const { data: memberRows } = await supabase
     .from("household_members")
@@ -37,7 +37,7 @@ export default async function FamillePage() {
           </div>
         ))}
       </div>
-      <InviteForm householdId={householdId} invitedBy={profile.id} />
+      <InviteForm />
       <SignOutButton />
     </div>
   );
