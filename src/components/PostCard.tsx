@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import type { Comment, Member, Post } from "@/lib/types";
 import { reactionSummary } from "@/lib/reactions";
 import { createClient } from "@/lib/supabase/client";
@@ -8,12 +9,14 @@ import { Avatar } from "./Avatar";
 import { PostMedia } from "./PostMedia";
 
 export function PostCard({ post, currentProfile }: { post: Post; currentProfile: Member }) {
+  const router = useRouter();
   const [reactions, setReactions] = useState(post.reactions);
   const [reactedByMe, setReactedByMe] = useState(post.reactedByMe);
   const [commentsOpen, setCommentsOpen] = useState(false);
   const [comments, setComments] = useState<Comment[]>(post.comments);
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState(false);
+  const [deleted, setDeleted] = useState(false);
 
   async function toggleReaction() {
     if (pending) return;
@@ -53,16 +56,38 @@ export function PostCard({ post, currentProfile }: { post: Post; currentProfile:
     }
   }
 
+  async function deleteComment(commentId: string) {
+    setComments((prev) => prev.filter((c) => c.id !== commentId));
+    const supabase = createClient();
+    await supabase.from("comments").delete().eq("id", commentId);
+  }
+
+  async function deletePost() {
+    if (!window.confirm("Supprimer ce post ?")) return;
+    setDeleted(true);
+    const supabase = createClient();
+    await supabase.from("posts").delete().eq("id", post.id);
+    router.refresh();
+  }
+
+  if (deleted) return null;
+
   const summary = reactionSummary(reactions.map((r) => r.name));
+  const isOwnPost = post.author.id === currentProfile.id;
 
   return (
     <article className="bg-ivoire rounded-[26px] flex flex-col overflow-hidden">
       <div className="pt-4.5 px-4.5 pb-3 flex items-center gap-3">
         <Avatar member={post.author} />
-        <div className="flex flex-col gap-0.5">
+        <div className="flex flex-col gap-0.5 flex-1">
           <span className="text-lg font-bold leading-none">{post.author.name}</span>
           <span className="text-sm text-discret">{post.timestamp}</span>
         </div>
+        {isOwnPost && (
+          <button type="button" onClick={deletePost} className="text-sm text-discret">
+            Supprimer
+          </button>
+        )}
       </div>
 
       {post.media?.kind === "photo" && (
@@ -113,10 +138,20 @@ export function PostCard({ post, currentProfile }: { post: Post; currentProfile:
             {comments.map((c) => (
               <div key={c.id} className="flex items-start gap-2.5">
                 <Avatar member={c.author} size="sm" />
-                <div className="bg-creme rounded-2xl px-3.5 py-2.5 text-base leading-snug">
+                <div className="bg-creme rounded-2xl px-3.5 py-2.5 text-base leading-snug flex-1">
                   <span className="font-bold">{c.author.name} </span>
                   {c.body}
                 </div>
+                {c.author.id === currentProfile.id && (
+                  <button
+                    type="button"
+                    onClick={() => deleteComment(c.id)}
+                    aria-label="Supprimer le commentaire"
+                    className="text-discret text-sm px-1"
+                  >
+                    ×
+                  </button>
+                )}
               </div>
             ))}
             <form onSubmit={submitComment} className="flex items-center gap-2.5">
