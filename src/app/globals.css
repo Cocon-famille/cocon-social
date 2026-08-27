@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+:root {
+  --color-terracotta: #c4653f;
+  --color-terracotta-dark: #a3502f;
+  --color-sauge: #4e6b52;
+  --color-sauge-dark: #3e5642;
+  --color-creme: #f1e7d9;
+  --color-ivoire: #fffbf5;
+  --color-carte: #f7efe3;
+  --color-miel: #f0a32e;
+  --color-encre: #2f2622;
+  --color-secondaire: #5b4b42;
+  --color-discret: #8a776b;
+  --color-bordure: #eadfcf;
+  --color-bordure-forte: #e0cdb6;
+}
+
+@theme inline {
+  --color-terracotta: var(--color-terracotta);
+  --color-terracotta-dark: var(--color-terracotta-dark);
+  --color-sauge: var(--color-sauge);
+  --color-sauge-dark: var(--color-sauge-dark);
+  --color-creme: var(--color-creme);
+  --color-ivoire: var(--color-ivoire);
+  --color-carte: var(--color-carte);
+  --color-miel: var(--color-miel);
+  --color-encre: var(--color-encre);
+  --color-secondaire: var(--color-secondaire);
+  --color-discret: var(--color-discret);
+  --color-bordure: var(--color-bordure);
+  --color-bordure-forte: var(--color-bordure-forte);
+  --font-titres: var(--font-bricolage);
+  --font-texte: var(--font-nunito);
+  --font-mono: var(--font-plex-mono);
+}
+
+body {
+  background: var(--color-creme);
+  color: var(--color-encre);
+  font-family: var(--font-texte), system-ui, sans-serif;
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--color-terracotta);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--color-terracotta-dark);
+  text-decoration: underline;
+}
