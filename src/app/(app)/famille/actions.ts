@@ -74,3 +74,15 @@ export async function resendInvitation(invitationId: string): Promise<InviteStat
 
   return { success: true };
 }
+
+export async function cancelInvitation(invitationId: string): Promise<InviteState> {
+  const { supabase } = await getSessionContext();
+
+  const { error } = await supabase.from("invitations").delete().eq("id", invitationId);
+
+  if (error) {
+    return { error: "Quelque chose s’est mal passé. Réessaie." };
+  }
+
+  return { success: true };
+}
