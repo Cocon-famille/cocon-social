@@ -27,6 +27,9 @@ export async function inviteFamilyMember(
   });
 
   if (error) {
+    if (error.code === "23505") {
+      return { error: "Cette personne est déjà invitée — elle peut se connecter directement." };
+    }
     return { error: "Quelque chose s’est mal passé. Réessaie." };
   }
 
