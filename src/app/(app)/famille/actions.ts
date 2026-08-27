@@ -46,3 +46,31 @@ export async function inviteFamilyMember(
 
   return { success: true };
 }
+
+export async function resendInvitation(invitationId: string): Promise<InviteState> {
+  const { supabase, householdName, profile } = await getSessionContext();
+
+  const { data: invitation, error } = await supabase
+    .from("invitations")
+    .select("email, invited_name")
+    .eq("id", invitationId)
+    .is("accepted_at", null)
+    .single();
+
+  if (error || !invitation) {
+    return { error: "Invitation introuvable." };
+  }
+
+  const host = (await headers()).get("host") ?? "";
+  const protocol = host.startsWith("localhost") ? "http" : "https";
+
+  await sendInvitationEmail({
+    to: invitation.email,
+    invitedName: invitation.invited_name,
+    inviterName: profile.name,
+    householdName,
+    loginUrl: `${protocol}://${host}/login`,
+  });
+
+  return { success: true };
+}

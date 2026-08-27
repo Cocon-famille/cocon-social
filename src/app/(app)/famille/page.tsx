@@ -1,5 +1,6 @@
 import { Avatar } from "@/components/Avatar";
 import { InviteForm } from "@/components/InviteForm";
+import { PendingInvitations } from "@/components/PendingInvitations";
 import { SignOutButton } from "@/components/SignOutButton";
 import { getSessionContext } from "@/lib/supabase/session";
 import type { Member } from "@/lib/types";
@@ -11,6 +12,19 @@ export default async function FamillePage() {
     .from("household_members")
     .select("profiles(id, full_name, initials, avatar_color)")
     .eq("household_id", householdId);
+
+  const { data: invitationRows } = await supabase
+    .from("invitations")
+    .select("id, email, invited_name")
+    .eq("household_id", householdId)
+    .is("accepted_at", null)
+    .order("created_at", { ascending: false });
+
+  const pendingInvitations = (invitationRows ?? []).map((row) => ({
+    id: row.id,
+    email: row.email,
+    invitedName: row.invited_name,
+  }));
 
   const members: Member[] = (memberRows ?? []).map((row) => {
     const p = row.profiles as unknown as {
@@ -38,6 +52,7 @@ export default async function FamillePage() {
         ))}
       </div>
       <InviteForm />
+      <PendingInvitations invitations={pendingInvitations} />
       <SignOutButton />
     </div>
   );
