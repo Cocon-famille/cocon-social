@@ -6,9 +6,9 @@ import { Logo } from "@/components/Logo";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "not-invited" | "error">(
-    "idle",
-  );
+  const [status, setStatus] = useState<
+    "idle" | "sending" | "sent" | "not-invited" | "rate-limited" | "error"
+  >("idle");
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -34,7 +34,13 @@ export default function LoginPage() {
       options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
     });
 
-    setStatus(error ? "error" : "sent");
+    if (!error) {
+      setStatus("sent");
+    } else if (error.status === 429) {
+      setStatus("rate-limited");
+    } else {
+      setStatus("error");
+    }
   }
 
   return (
@@ -77,6 +83,13 @@ export default function LoginPage() {
               <p className="text-sm text-secondaire">
                 Cette adresse n&rsquo;est pas encore invitée. Demande à quelqu&rsquo;un de la
                 famille de t&rsquo;inviter depuis l&rsquo;onglet Famille.
+              </p>
+            )}
+            {status === "rate-limited" && (
+              <p className="text-sm text-secondaire">
+                On t&rsquo;a déjà envoyé un lien il y a moins d&rsquo;une minute — vérifie ta boîte
+                mail (et les spams). Si tu n&rsquo;as rien reçu, attends encore un peu avant de
+                réessayer.
               </p>
             )}
             {status === "error" && (
